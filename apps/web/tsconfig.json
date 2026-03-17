@@ -1,0 +1,63 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./app/*"
+      ],
+      "@components/*": [
+        "./components/*"
+      ],
+      "@lib/*": [
+        "./lib/*"
+      ],
+      "@enjoy-ml/ml-core": [
+        "../../packages/ml-core/src/index.ts"
+      ],
+      "@enjoy-ml/ml-core/*": [
+        "../../packages/ml-core/src/*"
+      ],
+      "@enjoy-ml/simulation-engine": [
+        "../../packages/simulation-engine/src/index.ts"
+      ],
+      "@enjoy-ml/simulation-engine/*": [
+        "../../packages/simulation-engine/src/*"
+      ],
+      "@enjoy-ml/visualization": [
+        "../../packages/visualization/src/index.ts"
+      ],
+      "@enjoy-ml/visualization/*": [
+        "../../packages/visualization/src/*"
+      ],
+      "@enjoy-ml/animation-engine": [
+        "../../packages/animation-engine/src/index.ts"
+      ],
+      "@enjoy-ml/animation-engine/*": [
+        "../../packages/animation-engine/src/*"
+      ],
+      "@enjoy-ml/ui": [
+        "../../packages/ui/src/index.ts"
+      ],
+      "@enjoy-ml/ui/*": [
+        "../../packages/ui/src/*"
+      ]
+    },
+    "incremental": true,
+    "jsx": "preserve"
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

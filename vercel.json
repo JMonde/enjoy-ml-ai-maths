@@ -1,0 +1,7 @@
+{
+  "buildCommand": "turbo build",
+  "devCommand": "turbo dev",
+  "installCommand": "npm install",
+  "framework": "nextjs",
+  "outputDirectory": ".next"
+}
