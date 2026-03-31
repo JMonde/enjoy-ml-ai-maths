@@ -11,7 +11,7 @@ import { Button } from '../../../components/ui/button'
 import { Card, CardContent } from '../../../components/ui/card'
 import { LinearRegressionEngine, generateRegressionData } from '@enjoy-ml/ml-core'
 import { AnimationEngine } from '@enjoy-ml/animation-engine'
-import { RotateCcw, RefreshCw } from 'lucide-react'
+import { RotateCcw, RefreshCw, Loader2 } from 'lucide-react'
 
 export default function LinearRegressionPage() {
   const { parameters, updateParameter } = useAppStore()
@@ -24,6 +24,7 @@ export default function LinearRegressionPage() {
   const [metrics, setMetrics] = useState<Record<string, number>>({})
   const [data, setData] = useState<{ x: number; y: number }[]>([])
   const [line, setLine] = useState<{ slope: number; intercept: number } | undefined>()
+  const [isLoading, setIsLoading] = useState(true)
 
   const learningRate = parameters.learningRate ?? 0.01
   const epochs = parameters.epochs ?? 100
@@ -99,7 +100,9 @@ export default function LinearRegressionPage() {
 
   useEffect(() => {
     if (data.length > 0) {
-      runSimulation()
+      runSimulation().then(() => {
+        setIsLoading(false)
+      })
     }
   }, [data, runSimulation])
 
@@ -168,7 +171,15 @@ export default function LinearRegressionPage() {
           <div className="lg:col-span-2 space-y-4">
             <Card>
               <CardContent className="p-4">
-                <div className="w-full flex justify-center">
+                <div className="w-full flex justify-center relative">
+                  {isLoading && (
+                    <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-10">
+                      <div className="text-center">
+                        <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto mb-4" />
+                        <p className="text-muted-foreground">Loading simulation...</p>
+                      </div>
+                    </div>
+                  )}
                   <RegressionPlot
                     data={data}
                     line={line}

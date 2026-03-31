@@ -12,7 +12,7 @@ import { Button } from '../../../components/ui/button'
 import { Card, CardContent } from '../../../components/ui/card'
 import { NeuralNetworkEngine, generateClassificationData } from '@enjoy-ml/ml-core'
 import { AnimationEngine } from '@enjoy-ml/animation-engine'
-import { RotateCcw, RefreshCw } from 'lucide-react'
+import { RotateCcw, RefreshCw, Loader2 } from 'lucide-react'
 
 export default function NeuralNetworkPage() {
   const { parameters, updateParameter } = useAppStore()
@@ -25,6 +25,7 @@ export default function NeuralNetworkPage() {
   const [metrics, setMetrics] = useState<Record<string, number>>({})
   const [data, setData] = useState<{ x: number; y: number; cluster?: number }[]>([])
   const [_decisionBoundary, setDecisionBoundary] = useState<{ x: number; y: number; class: number }[]>([])
+  const [isLoading, setIsLoading] = useState(true)
 
   const learningRate = parameters.learningRate ?? 0.01
   const epochs = parameters.epochs ?? 100
@@ -113,7 +114,9 @@ export default function NeuralNetworkPage() {
 
   useEffect(() => {
     if (data.length > 0) {
-      runSimulation()
+      runSimulation().then(() => {
+        setIsLoading(false)
+      })
     }
   }, [data, runSimulation])
 
@@ -182,7 +185,15 @@ export default function NeuralNetworkPage() {
             <Card>
               <CardContent className="p-4">
                 <h3 className="font-semibold mb-4">Network Architecture</h3>
-                <div className="w-full flex justify-center">
+                <div className="w-full flex justify-center relative">
+                  {isLoading && (
+                    <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-10">
+                      <div className="text-center">
+                        <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto mb-4" />
+                        <p className="text-muted-foreground">Loading simulation...</p>
+                      </div>
+                    </div>
+                  )}
                   <NeuralNetworkViz
                     layerSizes={[2, hiddenUnits, 1]}
                     width={400}
@@ -195,7 +206,15 @@ export default function NeuralNetworkPage() {
             <Card>
               <CardContent className="p-4">
                 <h3 className="font-semibold mb-4">Decision Boundary</h3>
-                <div className="w-full flex justify-center">
+                <div className="w-full flex justify-center relative">
+                  {isLoading && (
+                    <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-10">
+                      <div className="text-center">
+                        <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto mb-4" />
+                        <p className="text-muted-foreground">Loading simulation...</p>
+                      </div>
+                    </div>
+                  )}
                   <ClusterPlot
                     data={data}
                     width={400}

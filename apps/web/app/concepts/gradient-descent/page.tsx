@@ -11,7 +11,7 @@ import { Button } from '../../../components/ui/button'
 import { Card, CardContent } from '../../../components/ui/card'
 import { GradientDescentEngine } from '@enjoy-ml/ml-core'
 import { AnimationEngine } from '@enjoy-ml/animation-engine'
-import { RotateCcw } from 'lucide-react'
+import { RotateCcw, Loader2 } from 'lucide-react'
 import * as THREE from 'three'
 
 export default function GradientDescentPage() {
@@ -25,6 +25,7 @@ export default function GradientDescentPage() {
   const [metrics, setMetrics] = useState<Record<string, number>>({})
   const [path, setPath] = useState<THREE.Vector3[]>([])
   const [currentPosition, setCurrentPosition] = useState<THREE.Vector3 | undefined>()
+  const [isLoading, setIsLoading] = useState(true)
 
   const learningRate = parameters.learningRate ?? 0.1
   const epochs = parameters.epochs ?? 100
@@ -90,7 +91,9 @@ export default function GradientDescentPage() {
 
   // Initial run
   useEffect(() => {
-    runSimulation()
+    runSimulation().then(() => {
+      setIsLoading(false)
+    })
   }, [runSimulation])
 
   // Handle play/pause
@@ -155,6 +158,14 @@ export default function GradientDescentPage() {
             <Card>
               <CardContent className="p-4">
                 <div className="aspect-video w-full relative">
+                  {isLoading && (
+                    <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-10">
+                      <div className="text-center">
+                        <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto mb-4" />
+                        <p className="text-muted-foreground">Loading simulation...</p>
+                      </div>
+                    </div>
+                  )}
                   <LossSurface3D
                     functionType={functionType}
                     path={path}

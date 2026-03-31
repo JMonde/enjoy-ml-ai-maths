@@ -11,7 +11,7 @@ import { Button } from '../../../components/ui/button'
 import { Card, CardContent } from '../../../components/ui/card'
 import { KMeansEngine, generateClusteringData } from '@enjoy-ml/ml-core'
 import { AnimationEngine } from '@enjoy-ml/animation-engine'
-import { RotateCcw, RefreshCw } from 'lucide-react'
+import { RotateCcw, RefreshCw, Loader2 } from 'lucide-react'
 
 export default function KMeansPage() {
   const { parameters, updateParameter } = useAppStore()
@@ -24,6 +24,7 @@ export default function KMeansPage() {
   const [metrics, setMetrics] = useState<Record<string, number>>({})
   const [data, setData] = useState<{ x: number; y: number; cluster?: number }[]>([])
   const [centroids, setCentroids] = useState<{ x: number; y: number }[]>([])
+  const [isLoading, setIsLoading] = useState(true)
 
   const k = parameters.k ?? 3
   const numClusters = parameters.numClusters ?? 3
@@ -108,7 +109,9 @@ export default function KMeansPage() {
 
   useEffect(() => {
     if (data.length > 0 && data[0].cluster === 0) {
-      runSimulation()
+      runSimulation().then(() => {
+        setIsLoading(false)
+      })
     }
   }, [data, runSimulation])
 
@@ -180,7 +183,15 @@ export default function KMeansPage() {
           <div className="lg:col-span-2 space-y-4">
             <Card>
               <CardContent className="p-4">
-                <div className="w-full flex justify-center">
+                <div className="w-full flex justify-center relative">
+                  {isLoading && (
+                    <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-10">
+                      <div className="text-center">
+                        <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto mb-4" />
+                        <p className="text-muted-foreground">Loading simulation...</p>
+                      </div>
+                    </div>
+                  )}
                   <ClusterPlot
                     data={data}
                     centroids={centroids}

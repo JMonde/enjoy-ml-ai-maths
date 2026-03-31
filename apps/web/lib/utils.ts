@@ -1,11 +1,40 @@
 import { type ClassValue, clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
+import { useState, useEffect, useCallback } from 'react'
 
 /**
  * Utility for merging Tailwind classes
  */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
+}
+
+/**
+ * Hook for managing loading state with async operations
+ */
+export function useLoading<T>(asyncFn: () => Promise<T>, deps: any[] = []): { data: T | null; isLoading: boolean; error: Error | null; reload: () => void } {
+  const [data, setData] = useState<T | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<Error | null>(null)
+
+  const execute = useCallback(async () => {
+    try {
+      setIsLoading(true)
+      setError(null)
+      const result = await asyncFn()
+      setData(result)
+    } catch (err) {
+      setError(err as Error)
+    } finally {
+      setIsLoading(false)
+    }
+  }, deps)
+
+  useEffect(() => {
+    execute()
+  }, [execute])
+
+  return { data, isLoading, error, reload: execute }
 }
 
 /**

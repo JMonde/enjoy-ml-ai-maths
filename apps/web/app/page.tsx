@@ -1,5 +1,8 @@
+'use client'
+
 import Link from 'next/link'
-import { ArrowRight, Brain, TrendingUp, Network, CircleDot } from 'lucide-react'
+import { ArrowRight, Brain, TrendingUp, Network, CircleDot, Loader2 } from 'lucide-react'
+import { useState } from 'react'
 
 const concepts = [
   {
@@ -32,7 +35,40 @@ const concepts = [
   },
 ]
 
+function ConceptCard({ concept }: { concept: typeof concepts[0] }) {
+  const [isLoading, setIsLoading] = useState(false)
+
+  const handleClick = () => {
+    setIsLoading(true)
+  }
+
+  return (
+    <Link
+      href={`/concepts/${concept.id}`}
+      onClick={handleClick}
+      className="group p-6 rounded-xl border bg-card hover:bg-accent/50 transition-all hover:shadow-lg relative overflow-hidden"
+    >
+      {isLoading && (
+        <div className="absolute inset-0 bg-card/80 backdrop-blur-sm flex items-center justify-center z-10">
+          <Loader2 className="w-8 h-8 text-primary animate-spin" />
+        </div>
+      )}
+      <div className={`w-12 h-12 rounded-lg bg-gradient-to-br ${concept.color} flex items-center justify-center mb-4`}>
+        <concept.icon className="w-6 h-6 text-white" />
+      </div>
+      <h3 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
+        {concept.title}
+      </h3>
+      <p className="text-muted-foreground text-sm">
+        {concept.description}
+      </p>
+    </Link>
+  )
+}
+
 export default function Home() {
+  const [isGettingStartedLoading, setIsGettingStartedLoading] = useState(false)
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-secondary/20">
       {/* Hero Section */}
@@ -47,10 +83,17 @@ export default function Home() {
         <div className="flex justify-center gap-4">
           <Link
             href="/concepts/gradient-descent"
-            className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2"
+            onClick={() => setIsGettingStartedLoading(true)}
+            className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2 relative overflow-hidden min-w-[140px] justify-center"
           >
-            Get Started
-            <ArrowRight className="w-4 h-4" />
+            {isGettingStartedLoading ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <>
+                Get Started
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
           </Link>
         </div>
       </header>
@@ -60,21 +103,7 @@ export default function Home() {
         <h2 className="text-3xl font-bold text-center mb-12">Explore ML Concepts</h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           {concepts.map((concept) => (
-            <Link
-              key={concept.id}
-              href={`/concepts/${concept.id}`}
-              className="group p-6 rounded-xl border bg-card hover:bg-accent/50 transition-all hover:shadow-lg"
-            >
-              <div className={`w-12 h-12 rounded-lg bg-gradient-to-br ${concept.color} flex items-center justify-center mb-4`}>
-                <concept.icon className="w-6 h-6 text-white" />
-              </div>
-              <h3 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
-                {concept.title}
-              </h3>
-              <p className="text-muted-foreground text-sm">
-                {concept.description}
-              </p>
-            </Link>
+            <ConceptCard key={concept.id} concept={concept} />
           ))}
         </div>
       </section>
